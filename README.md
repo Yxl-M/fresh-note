@@ -1,7 +1,7 @@
 # 简易笔记墙（静态前端 + Supabase + GitHub Pages）
 
-这是一个最简单可行版本：
-- 发布：图片 + 笔记文本
+这是最简单可行版本：
+- 发布：图片和文字可任选其一（也可同时填写）
 - 展示：所有访客都能看到最新笔记
 - 无需自建后端
 
@@ -9,14 +9,14 @@
 - `index.html`：页面结构和 Supabase 配置入口
 - `style.css`：基础样式
 - `app.js`：上传图片、写入笔记、读取列表
-- `supabase.sql`：数据库和存储桶初始化 SQL
+- `supabase.sql`：数据库和存储桶初始化/迁移 SQL
 
 ## 1) 配置 Supabase
 1. 在 Supabase 新建项目。
 2. 打开 SQL Editor，执行 `supabase.sql`。
 3. 在 `Project Settings -> API` 找到：
    - `Project URL`
-   - `anon public` key
+   - `anon public` key（或 Publishable key）
 4. 打开 `index.html`，替换：
 
 ```js
@@ -27,7 +27,6 @@ window.APP_CONFIG = {
 ```
 
 ## 2) 本地预览（可选）
-直接用本地静态服务打开即可，例如：
 
 ```bash
 python3 -m http.server 8080
@@ -41,7 +40,7 @@ python3 -m http.server 8080
 3. `Build and deployment` 选择：
    - `Source`: `Deploy from a branch`
    - `Branch`: `main` / `(root)`
-4. 保存后等待 1-2 分钟，访问生成的 Pages 链接。
+4. 保存后等待 1-3 分钟，访问生成的 Pages 链接。
 
 ## 注意
 - 这是 MVP，当前策略允许匿名发布，可能被滥用。

@@ -66,6 +66,12 @@ input[type="file"] {
   background: #fff;
 }
 
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 button {
   width: 110px;
   border: 0;

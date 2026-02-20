@@ -18,7 +18,7 @@ function setStatus(message, isError = false) {
   statusEl.style.color = isError ? "#dc2626" : "#6b7280";
 }
 
-function escapeHtml(text) {
+function escapeHtml(text = "") {
   return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -40,11 +40,19 @@ function renderNotes(notes) {
 
   const html = notes
     .map((note) => {
+      const imageBlock = note.image_url
+        ? `<img src="${escapeHtml(note.image_url)}" alt="笔记图片" loading="lazy" />`
+        : "";
+
+      const contentBlock = note.content
+        ? `<p class="note-content">${escapeHtml(note.content)}</p>`
+        : "";
+
       return `
-        <article class="note-item">
-          <img src="${note.image_url}" alt="笔记图片" loading="lazy" />
+        <article class="note-item ${note.image_url ? "" : "no-image"}">
+          ${imageBlock}
           <div class="note-body">
-            <p class="note-content">${escapeHtml(note.content)}</p>
+            ${contentBlock}
             <p class="note-time">${formatTime(note.created_at)}</p>
           </div>
         </article>
@@ -78,13 +86,8 @@ async function onSubmit(event) {
   const content = contentInput.value.trim();
   const file = imageInput.files?.[0];
 
-  if (!content) {
-    setStatus("请输入笔记内容", true);
-    return;
-  }
-
-  if (!file) {
-    setStatus("请选择一张图片", true);
+  if (!content && !file) {
+    setStatus("请至少输入笔记内容或选择一张图片", true);
     return;
   }
 
@@ -92,25 +95,32 @@ async function onSubmit(event) {
   setStatus("发布中...");
 
   try {
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-    const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-    const path = `public/${fileName}`;
+    let imageUrl = null;
 
-    const { error: uploadError } = await supabase.storage
-      .from("notes-images")
-      .upload(path, file, { cacheControl: "3600", upsert: false });
+    if (file) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const path = `public/${fileName}`;
 
-    if (uploadError) throw uploadError;
+      const { error: uploadError } = await supabase.storage
+        .from("notes-images")
+        .upload(path, file, { cacheControl: "3600", upsert: false });
 
-    const { data: urlData } = supabase.storage
-      .from("notes-images")
-      .getPublicUrl(path);
+      if (uploadError) throw uploadError;
 
-    const imageUrl = urlData.publicUrl;
+      const { data: urlData } = supabase.storage
+        .from("notes-images")
+        .getPublicUrl(path);
 
-    const { error: insertError } = await supabase
-      .from("notes")
-      .insert({ content, image_url: imageUrl });
+      imageUrl = urlData.publicUrl;
+    }
+
+    const payload = {
+      content: content || null,
+      image_url: imageUrl,
+    };
+
+    const { error: insertError } = await supabase.from("notes").insert(payload);
 
     if (insertError) throw insertError;
 
